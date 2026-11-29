@@ -1,0 +1,12 @@
+# DSH bundle patch — mounts the global-memory row on the HOST plane, where
+# agent/pre-step, the tools registry and web routes reach every session
+# (including Web per-session agent presets).
+#
+# Emergency disable (do this from OUTSIDE DSH, e.g. PowerShell):
+#   node ~/.dsh/hindsight-global/recover.mjs disable
+# which adds a `- id: hindsight-global` + `disabled: true` override row to the
+# profile patch. Never delete only half of that pair: an override row that
+# names an unknown id makes DSH fail to boot.
+- insert:
+    - id: hindsight-global
+      name: "dsh-hindsight-global"

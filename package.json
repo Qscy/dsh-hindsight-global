@@ -1,0 +1,51 @@
+{
+  "name": "dsh-hindsight-global",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cross-repository global memory for DeepSeek Harness, backed by a Hindsight bank.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "locale",
+    "icon.svg",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "hindsight",
+    "memory"
+  ],
+  "license": "MIT",
+  "author": "Qscy",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check lib/config.js && node --check lib/hindsight.js && node --check lib/inject.js && node --check lib/routes.js",
+    "test": "node --test --test-isolation=none test/",
+    "preflight": "node scripts/preflight.mjs",
+    "test:isolated": "node --test test/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  }
+}

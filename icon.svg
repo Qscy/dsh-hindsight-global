@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Global memory">
+  <rect x="1" y="1" width="34" height="34" rx="9" fill="#111c2b"/>
+  <path d="M12 12 24 24M24 12 12 24" stroke="#7cc4f5" stroke-opacity="0.5" stroke-width="1.6"/>
+  <circle cx="12" cy="12" r="3.4" fill="#8fd3fe"/>
+  <circle cx="24" cy="12" r="3.4" fill="#3aa6e8"/>
+  <circle cx="12" cy="24" r="3.4" fill="#3aa6e8"/>
+  <circle cx="24" cy="24" r="3.4" fill="#8fd3fe"/>
+  <circle cx="18" cy="18" r="2.1" fill="#e6f4ff"/>
+</svg>

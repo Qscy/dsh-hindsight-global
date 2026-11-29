@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Global memory",
+    "description": "Shares one Hindsight bank across every repository. On the first step of a session it injects the bank's two core pages and related memories, and it adds remember, recall and status tools plus a settings page."
+  }
+}
