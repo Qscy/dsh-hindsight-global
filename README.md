@@ -32,6 +32,7 @@
 - [日志速查](#日志速查)
 - [出事了怎么办](#出事了怎么办)
 - [开发与贡献](#开发与贡献)
+- [发布](#发布)
 - [项目结构](#项目结构)
 - [许可](#许可)
 
@@ -314,6 +315,24 @@ npm run preflight  # 安装门禁：模块加载、client bundle 形态、apply 
 
 改动请附测试：注入相关的断言在 `test/inject.test.js`，系统提示词 section 在 `test/prompt-section.test.js`，核心页与 `source_query` 同步在 `test/core.test.js`。GitHub Actions 跑 `npm run check` 与 `npm test`。
 
+## 发布
+
+CI 在每次 push / PR 上跑 `npm run check` 与 `npm test`；发布由 Git tag 触发，不走手工上传。
+
+1. 在仓库 **Settings → Secrets and variables → Actions** 里加 `NPM_KEY`（npm 的 Granular Token，只给这一个包 `Read and write`，或 Automation Token）；
+2. 改 `package.json` 的 `version`，提交；
+3. 打同名 tag 推上去：`git tag v0.1.0 && git push origin v0.1.0`。
+
+`.github/workflows/publish.yml` 会先跑校验和测试，再核对 tag 与 `package.json` 版本一致，最后 `npm publish --provenance --access public`。版本号不匹配会直接失败，避免发错版本。
+
+**让插件市场收录**：插件市场的列表来自 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 这个人工整理的仓库（市场本身只读它，不读远端任何 URL）。所以顺序是：
+
+1. 先发布到 npm（市场条目里的版本、简介、关键词都取自 npm 包元数据）；
+2. 再去 awesome-dsh-plugin 提一条 PR，加一个插件条目，指向本仓库与 npm 包名；
+3. 合并后站点与市场的 Discover 面板会自动刷新，通常一天内可见。
+
+npm 包名 `dsh-hindsight-global` 目前未被占用；`keywords` 已包含 `dsh-plugin`，便于检索。
+
 ## 项目结构
 
 ```text
@@ -334,7 +353,7 @@ docs/panel.png        设置面板截图（README 里引用）
 scripts/recover.mjs   外部应急 CLI（复制到 ~/.dsh/hindsight-global/）
 scripts/preflight.mjs 安装门禁
 test/                 单元测试
-.github/workflows/    CI：check + test
+.github/workflows/    CI（push/PR：check + test）与发布（tag 触发 npm publish）
 ```
 
 ## 许可
