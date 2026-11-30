@@ -74,11 +74,13 @@ dsh-hindsight-global 补的就是这一块：一个**全局 bank**（默认 `cod
 DSH 是「全有或全无」启动：任何一个插件条目 `apply` 抛错，整棵树会被 dispose，`dsh web` 起不来。所以装之前先跑一次门禁（详见[开发与贡献](#开发与贡献)）。
 
 ```bash
-git clone https://github.com/<owner>/dsh-hindsight-global.git
+git clone https://github.com/Qscy/dsh-hindsight-global.git
 node dsh-hindsight-global/scripts/preflight.mjs
 ```
 
 然后在 DSH 里 **设置 → 插件 → 添加插件**，选中这个目录；也可以在会话里用 `plugin_manager` 的 `install_bundle`，目标填**包目录的绝对路径**。仓库本身就是完整的 bundle：不需要 `npm install`，没有构建步骤。
+
+不想克隆也行，包已经发到 npm：`dsh plugin add dsh-hindsight-global` 按包名装，升级就是装新版本（`dsh plugin add dsh-hindsight-global@0.1.1` 这样钉版本）。
 
 装完重启 DSH。**设置 → 插件**里会出现 **全局记忆**，点进去是四张卡片。
 
