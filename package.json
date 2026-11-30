@@ -1,6 +1,6 @@
 {
   "name": "dsh-hindsight-global",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Cross-repository global memory for DeepSeek Harness, backed by a Hindsight bank.",
   "type": "module",
   "main": "index.js",
