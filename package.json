@@ -35,7 +35,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "check": "node --check index.js && node --check client.js && node --check lib/config.js && node --check lib/hindsight.js && node --check lib/inject.js && node --check lib/routes.js",
+    "check": "node --check index.js && node --check client.js && node --check lib/config.js && node --check lib/core.js && node --check lib/autorefresh.js && node --check lib/digest.js && node --check lib/hindsight.js && node --check lib/inject.js && node --check lib/routes.js && node --check lib/service.js && node --check scripts/preflight.mjs && node --check scripts/recover.mjs",
     "test": "node --test --test-isolation=none test/",
     "preflight": "node scripts/preflight.mjs",
     "test:isolated": "node --test test/"
