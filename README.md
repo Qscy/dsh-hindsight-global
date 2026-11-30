@@ -18,6 +18,7 @@
 
 - [为什么需要它](#为什么需要它)
 - [特性](#特性)
+- [界面](#界面)
 - [快速开始](#快速开始)
 - [注入长什么样](#注入长什么样)
 - [压缩之后记忆还在不在](#压缩之后记忆还在不在)
@@ -58,6 +59,12 @@ dsh-hindsight-global 补的就是这一块：一个**全局 bank**（默认 `cod
 | 🗂️ 会话归档兜底 | 默认关闭；打开后长会话若模型一次都没写过记忆，把用户原话归档成一条 |
 | 🌐 不碰代理 | 只用普通 `fetch()`，遵守宿主装好的 undici dispatcher 与 `NO_PROXY` |
 | 🧯 失败不炸宿主 | `apply()` 通体 try/catch，模块顶层无 I/O、无 await、无抛错，所有失败只写 boot.log |
+
+## 界面
+
+设置 → 插件 → 全局记忆。服务器地址、bank、凭据都在这里改；下面的开关控制注入与工具。
+
+<p align="center"><img src="docs/panel.png" alt="全局记忆设置面板" width="100%"></p>
 
 ## 快速开始
 
@@ -323,6 +330,7 @@ lib/digest.js         会话归档：从 turn 里挑用户原话，拼成一条�
 cordis.patch.yml      bundle 对 profile 的配置层：插入 id: hindsight-global 这一行
 locale/{zh,en}.json   插件行的标题与说明（插件管理页读取）
 icon.svg              插件图标（导出为 ./icon）
+docs/panel.png        设置面板截图（README 里引用）
 scripts/recover.mjs   外部应急 CLI（复制到 ~/.dsh/hindsight-global/）
 scripts/preflight.mjs 安装门禁
 test/                 单元测试
