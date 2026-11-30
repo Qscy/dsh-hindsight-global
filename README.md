@@ -32,7 +32,6 @@
 - [日志速查](#日志速查)
 - [出事了怎么办](#出事了怎么办)
 - [开发与贡献](#开发与贡献)
-- [发布](#发布)
 - [项目结构](#项目结构)
 - [许可](#许可)
 
@@ -78,9 +77,9 @@ git clone https://github.com/Qscy/dsh-hindsight-global.git
 node dsh-hindsight-global/scripts/preflight.mjs
 ```
 
-然后在 DSH 里 **设置 → 插件 → 添加插件**，选中这个目录；也可以在会话里用 `plugin_manager` 的 `install_bundle`，目标填**包目录的绝对路径**。仓库本身就是完整的 bundle：不需要 `npm install`，没有构建步骤。
+然后在 DSH 里 **设置 → 插件 → 添加插件 → 安装第三方插件**，填这个目录的绝对路径；也可以在会话里用 `plugin_manager` 的 `install_bundle`，目标填**包目录的绝对路径**。仓库本身就是完整的 bundle：不需要 `npm install`，没有构建步骤。
 
-不想克隆也行，包已经发到 npm：`dsh plugin add dsh-hindsight-global` 按包名装，升级就是装新版本（`dsh plugin add dsh-hindsight-global@0.1.1` 这样钉版本）。
+不想克隆也行，包已发布到 npm：`dsh plugin add dsh-hindsight-global`。
 
 装完重启 DSH。**设置 → 插件**里会出现 **全局记忆**，点进去是四张卡片。
 
@@ -316,33 +315,6 @@ npm run preflight  # 安装门禁：模块加载、client bundle 形态、apply 
 `scripts/preflight.mjs` 不 spawn 子进程（沙箱里 `spawn` 可能 EPERM），改用 `import()` 证明模块可解析、`vm` 执行 client bundle 证明形态，再拿假 ctx 跑一遍 `apply()` 和一次 pre-step。配置文件不可写时（沙箱或只读挂载），它会跳过归档阈值那组验证并说明原因，而不是报失败。
 
 改动请附测试：注入相关的断言在 `test/inject.test.js`，系统提示词 section 在 `test/prompt-section.test.js`，核心页与 `source_query` 同步在 `test/core.test.js`。GitHub Actions 跑 `npm run check` 与 `npm test`。
-
-## 发布
-
-CI 在每次 push / PR 上跑 `npm run check` 与 `npm test`；发布由 Git tag 触发，不走手工上传。
-
-1. 在仓库 **Settings → Secrets and variables → Actions** 里加 `NPM_KEY`（npm 的 Granular Token，只给这一个包 `Read and write`，或 Automation Token）；
-2. 改 `package.json` 的 `version`，提交；
-3. 打同名 tag 推上去：`git tag v0.1.0 && git push origin v0.1.0`。
-
-`.github/workflows/publish.yml` 会先跑校验和测试，再核对 tag 与 `package.json` 版本一致，最后 `npm publish --provenance --access public`。版本号不匹配会直接失败，避免发错版本；某个版本已经发过时直接跳过（重复推同一个 tag 不会红）。
-
-**让插件市场收录**：市场只认 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 里的人工目录，没收录的来源一律拒装（市场本身不访问任何远端 URL）。收录方式是给那个仓库提一个 PR，只加一个文件 `data/plugins/<owner>__<repo>.yml`——本插件就是 `data/plugins/Qscy__dsh-hindsight-global.yml`：
-
-```yaml
-url: https://github.com/Qscy/dsh-hindsight-global
-name: Qscy/dsh-hindsight-global
-category: memory
-description:
-  en: Adds a cross-repository global Hindsight bank that keeps your preference and editing pages in the system prompt, so they survive context compaction.
-  zh: 给 Hindsight 加一个跨仓库的全局 bank，把偏好与编辑规范页放进系统提示词，上下文被压缩后依然在。
-```
-
-CI 会校验文件名与 `url` 推出的 slug 一致、`category` 在取值表内、`description.en` 单行非空；两个 README 由数据生成，不要手工改，合并后市场与站点会自动刷新。前提是仓库声明了 `dsh.bundle`（本仓库已声明）——只声明 `dsh.client` 是这类投稿最常见的被拒原因。
-
-npm 那边：包名 `dsh-hindsight-global` 目前未被占用，`keywords` 含 `dsh-plugin`。首发后到真正可安装之间可能有几分钟延迟（npm 有时先给一个 `0.0.0-stage` 占位，或 tarball 短暂 404），`npm publish` 打印成功不代表 `npm install` 立刻可用。
-
-npm 包名 `dsh-hindsight-global` 目前未被占用；`keywords` 已包含 `dsh-plugin`，便于检索。
 
 ## 项目结构
 
