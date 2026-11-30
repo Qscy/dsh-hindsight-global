@@ -38,6 +38,17 @@ jobs:
           fi
 
       - name: Publish
-        run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_KEY }}
+        run: |
+          set +e
+          npm publish --provenance --access public > /tmp/pub.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            echo "whoami: $(npm whoami 2>&1 | head -2 | tr '\n' ' ')"
+            echo "----- npm output -----"
+            tail -40 /tmp/pub.log
+            echo "::error::$(grep -iE 'npm error|npm ERR' /tmp/pub.log | head -4 | tr '\n' ' ')"
+            exit $code
+          fi
+          tail -6 /tmp/pub.log
