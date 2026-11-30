@@ -303,7 +303,7 @@ home 层在 profile 层之后合并，最后写入者生效，所以这一行足
 
 ## 开发与贡献
 
-需要 Node ≥ 22（测试用了 `--test-isolation=none`）。
+需要 Node ≥ 22。测试用 `node --test test/*.test.js`（目录写法在 ESM 下会 `ERR_UNSUPPORTED_DIR_IMPORT`）。
 
 ```bash
 npm run check      # node --check 全部文件
@@ -325,11 +325,20 @@ CI 在每次 push / PR 上跑 `npm run check` 与 `npm test`；发布由 Git tag
 
 `.github/workflows/publish.yml` 会先跑校验和测试，再核对 tag 与 `package.json` 版本一致，最后 `npm publish --provenance --access public`。版本号不匹配会直接失败，避免发错版本。
 
-**让插件市场收录**：插件市场的列表来自 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 这个人工整理的仓库（市场本身只读它，不读远端任何 URL）。所以顺序是：
+**让插件市场收录**：市场只认 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 里的人工目录，没收录的来源一律拒装（市场本身不访问任何远端 URL）。收录方式是给那个仓库提一个 PR，只加一个文件 `data/plugins/<owner>__<repo>.yml`——本插件就是 `data/plugins/Qscy__dsh-hindsight-global.yml`：
 
-1. 先发布到 npm（市场条目里的版本、简介、关键词都取自 npm 包元数据）；
-2. 再去 awesome-dsh-plugin 提一条 PR，加一个插件条目，指向本仓库与 npm 包名；
-3. 合并后站点与市场的 Discover 面板会自动刷新，通常一天内可见。
+```yaml
+url: https://github.com/Qscy/dsh-hindsight-global
+name: Qscy/dsh-hindsight-global
+category: memory
+description:
+  en: Adds a cross-repository global Hindsight bank that keeps your preference and editing pages in the system prompt, so they survive context compaction.
+  zh: 给 Hindsight 加一个跨仓库的全局 bank，把偏好与编辑规范页放进系统提示词，上下文被压缩后依然在。
+```
+
+CI 会校验文件名与 `url` 推出的 slug 一致、`category` 在取值表内、`description.en` 单行非空；两个 README 由数据生成，不要手工改，合并后市场与站点会自动刷新。前提是仓库声明了 `dsh.bundle`（本仓库已声明）——只声明 `dsh.client` 是这类投稿最常见的被拒原因。
+
+npm 那边：包名 `dsh-hindsight-global` 目前未被占用，`keywords` 含 `dsh-plugin`。首发后到真正可安装之间可能有几分钟延迟（npm 有时先给一个 `0.0.0-stage` 占位，或 tarball 短暂 404），`npm publish` 打印成功不代表 `npm install` 立刻可用。
 
 npm 包名 `dsh-hindsight-global` 目前未被占用；`keywords` 已包含 `dsh-plugin`，便于检索。
 
