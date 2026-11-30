@@ -323,7 +323,7 @@ CI 在每次 push / PR 上跑 `npm run check` 与 `npm test`；发布由 Git tag
 2. 改 `package.json` 的 `version`，提交；
 3. 打同名 tag 推上去：`git tag v0.1.0 && git push origin v0.1.0`。
 
-`.github/workflows/publish.yml` 会先跑校验和测试，再核对 tag 与 `package.json` 版本一致，最后 `npm publish --provenance --access public`。版本号不匹配会直接失败，避免发错版本。
+`.github/workflows/publish.yml` 会先跑校验和测试，再核对 tag 与 `package.json` 版本一致，最后 `npm publish --provenance --access public`。版本号不匹配会直接失败，避免发错版本；某个版本已经发过时直接跳过（重复推同一个 tag 不会红）。
 
 **让插件市场收录**：市场只认 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 里的人工目录，没收录的来源一律拒装（市场本身不访问任何远端 URL）。收录方式是给那个仓库提一个 PR，只加一个文件 `data/plugins/<owner>__<repo>.yml`——本插件就是 `data/plugins/Qscy__dsh-hindsight-global.yml`：
 

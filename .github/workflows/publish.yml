@@ -42,6 +42,11 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_KEY }}
         run: |
           set +e
+          ver=$(node -p "require('./package.json').version")
+          if npm view "dsh-hindsight-global@$ver" version >/dev/null 2>&1; then
+            echo "版本 $ver 已在 npm 上，跳过发布"
+            exit 0
+          fi
           npm publish --provenance --access public > /tmp/pub.log 2>&1
           code=$?
           if [ $code -ne 0 ]; then
