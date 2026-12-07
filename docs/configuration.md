@@ -4,6 +4,8 @@
 
 配置文件是 `~/.dsh/hindsight-global.json`，面板改完即存；手改需要重启 DSH。
 
+> 下表的「心智模型」指 Hindsight 的 mental model（把记忆归纳成页面的那份总结），**不是**对话使用的 LLM 模型；刷新策略与最短间隔都只作用于心智模型。
+
 | 项 | 键 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | 服务器地址 | `apiUrl` | `https://api.hindsight.vectorize.io` | 只接受 http/https；自建实例填到 `/agent` 这一级，结尾斜杠会被规范化 |
@@ -21,7 +23,9 @@
 | 会话归档 | `sessionArchive` | `false` | 长会话且模型一次都没写过时，把用户原话归档成一条记忆 |
 | 归档触发轮数 | `archiveAfterTurns` | `7` | 1–100；轮数**大于**该值才归档 |
 | 自动刷新心智模型 | `autoRefreshModels` | `true` | 关掉后只保留服务端自己的 `refresh_after_consolidation` 触发 |
-| 检查间隔（分钟） | `autoRefreshMinutes` | `15` | 1–1440；按该间隔比较「bank 最新写入」和「模型见过的水位」 |
+| 刷新策略 | `autoRefreshStrategy` | `new` | `new`（bank 有新写入时刷新）/ `update`（Hindsight 判定心智模型过期时刷新）/ `scheduled`（每个周期无条件刷新所有心智模型） |
+| 检查间隔（分钟） | `autoRefreshMinutes` | `15` | 1–1440；插件轮询周期。`new` / `update` 按该间隔检查，`scheduled` 即刷新周期 |
+| 最短刷新间隔（分钟） | `autoRefreshMinMinutes` | `10` | 1–1440；同一心智模型两次自动刷新至少间隔这么久，窗口内的触发直接跳过 |
 
 面板里的「从 Hindsight 配置导入」会读 `~/.hindsight/coding-agent.json` 的 `apiUrl` / `apiToken`，token 直接进 DSH 凭据库，不经过配置文件。
 

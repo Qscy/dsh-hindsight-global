@@ -49,9 +49,17 @@ window.__ModuleLoader__.load({
         archiveHint: '默认关闭。归档内容只包含用户原话要点、仓库与时间，不包含模型输出；模型全程已主动写入时不会重复归档。',
         archiveAfterLabel: '触发轮数',
         archiveAfterHint: '会话轮数超过该值才归档，默认 7 轮；调小更容易触发，调大更省记忆。',
-        autoRefreshToggle: '有新记忆时自动刷新心智模型',
+        autoRefreshToggle: '自动刷新心智模型',
+        autoRefreshStrategyLabel: '刷新策略',
+        autoRefreshStrategyNew: '有新增时刷新',
+        autoRefreshStrategyUpdate: '有更新时刷新',
+        autoRefreshStrategyScheduled: '定时刷新',
+        autoRefreshStrategyHint: '只作用于心智模型（Hindsight mental model），与对话用的 LLM 无关。有新增：bank 有新记忆写入时刷新；有更新：以 Hindsight 返回的过期标记（is_stale）为准，也覆盖已有记忆被更新；定时：每个周期无条件刷新所有心智模型。',
         autoRefreshLabel: '检查间隔（分钟）',
-        autoRefreshHint: '插件按该间隔检查：bank 里有比心智模型见过的更新的记忆时，自动排队刷新。刷新在后台排队执行，不会拖慢对话。',
+        autoRefreshPeriodLabel: '刷新周期（分钟）',
+        autoRefreshHint: '自动刷新在后台排队执行，不会拖慢对话；失败的心智模型在下一个周期重试。',
+        autoRefreshMinLabel: '最短刷新间隔（分钟）',
+        autoRefreshMinHint: '同一心智模型两次自动刷新至少间隔这么久，窗口内的触发直接跳过，防止刷新过于频繁。',
         bankContent: '全局 bank 内容',
         refresh: '刷新',
         loading: '加载中…',
@@ -134,9 +142,17 @@ window.__ModuleLoader__.load({
         archiveHint: 'Off by default. The archive holds only the user words plus repository and time, never model output; if the model already wrote memory itself, nothing is archived.',
         archiveAfterLabel: 'Trigger after turns',
         archiveAfterHint: 'Archive only when the session exceeds this many turns; 7 by default.',
-        autoRefreshToggle: 'Refresh mental models when new memories arrive',
+        autoRefreshToggle: 'Refresh mental models automatically',
+        autoRefreshStrategyLabel: 'Refresh strategy',
+        autoRefreshStrategyNew: 'On new memories',
+        autoRefreshStrategyUpdate: 'On memory updates',
+        autoRefreshStrategyScheduled: 'On a schedule',
+        autoRefreshStrategyHint: 'Applies to Hindsight mental models only, never to the LLM you chat with. On new memories: refresh when the bank receives new writes. On memory updates: trust Hindsight\'s stale flag (is_stale), which also covers updated memories. On a schedule: refresh every mental model each period regardless of changes.',
         autoRefreshLabel: 'Check every (minutes)',
-        autoRefreshHint: 'The plugin checks on this interval and queues a refresh when the bank holds memories newer than the model has seen. Refreshes run in the background.',
+        autoRefreshPeriodLabel: 'Refresh every (minutes)',
+        autoRefreshHint: 'Refreshes run in the background and never block the conversation; failed mental models are retried on the next cycle.',
+        autoRefreshMinLabel: 'Minimum gap (minutes)',
+        autoRefreshMinHint: 'Never refresh the same mental model more often than this; triggers inside the window are skipped.',
         bankContent: 'Global bank content',
         refresh: 'Refresh',
         loading: 'Loading…',
@@ -272,6 +288,10 @@ window.__ModuleLoader__.load({
         padding: '6px 8px', borderRadius: 7, border: '1px solid rgba(127,127,127,0.4)',
         background: 'rgba(127,127,127,0.06)', color: 'inherit', fontSize: 13, outline: 'none', width: '100%',
       },
+      select: {
+        padding: '6px 8px', borderRadius: 7, border: '1px solid rgba(127,127,127,0.4)',
+        background: 'rgba(127,127,127,0.06)', color: 'inherit', fontSize: 13, outline: 'none', width: '100%',
+      },
     }
 
     // The settings shell wraps plugin pages in clickable navigation; stop the
@@ -337,6 +357,8 @@ window.__ModuleLoader__.load({
       const [budgetForm, setBudgetForm] = React.useState({ budget: '', coreChars: '', modelCount: '', memoryCount: '' })
       const [archiveAfter, setArchiveAfter] = React.useState(7)
       const [autoRefreshMinutes, setAutoRefreshMinutes] = React.useState(15)
+      const [autoRefreshStrategy, setAutoRefreshStrategy] = React.useState('new')
+      const [autoRefreshMinMinutes, setAutoRefreshMinMinutes] = React.useState(10)
       const mountedRef = React.useRef(true)
       const timersRef = React.useRef([])
 
@@ -364,6 +386,8 @@ window.__ModuleLoader__.load({
         }
         setArchiveAfter(Number(data.config?.archiveAfterTurns) || 7)
         setAutoRefreshMinutes(Number(data.config?.autoRefreshMinutes) || 15)
+        setAutoRefreshStrategy(data.config?.autoRefreshStrategy ?? 'new')
+        setAutoRefreshMinMinutes(Number(data.config?.autoRefreshMinMinutes) || 10)
         setBudgetForm({
           budget: String(data.config?.budget ?? ''),
           coreChars: String(data.config?.coreChars ?? ''),
@@ -755,7 +779,32 @@ window.__ModuleLoader__.load({
             h(
               'label',
               { style: styles.budgetField },
-              h('span', { style: styles.budgetLabel }, t('autoRefreshLabel')),
+              h('span', { style: styles.budgetLabel }, t('autoRefreshStrategyLabel')),
+              h(
+                'select',
+                {
+                  style: styles.select,
+                  value: autoRefreshStrategy,
+                  onChange: (event) => saveConfig({ autoRefreshStrategy: event.target.value }),
+                },
+                h('option', { value: 'new' }, t('autoRefreshStrategyNew')),
+                h('option', { value: 'update' }, t('autoRefreshStrategyUpdate')),
+                h('option', { value: 'scheduled' }, t('autoRefreshStrategyScheduled')),
+              ),
+            ),
+          ),
+          h('div', { style: styles.hint }, t('autoRefreshStrategyHint')),
+          h(
+            'div',
+            { style: styles.budgetRow },
+            h(
+              'label',
+              { style: styles.budgetField },
+              h(
+                'span',
+                { style: styles.budgetLabel },
+                autoRefreshStrategy === 'scheduled' ? t('autoRefreshPeriodLabel') : t('autoRefreshLabel'),
+              ),
               h('input', {
                 type: 'number',
                 min: 1,
@@ -774,8 +823,30 @@ window.__ModuleLoader__.load({
                 },
               }),
             ),
+            h(
+              'label',
+              { style: styles.budgetField },
+              h('span', { style: styles.budgetLabel }, t('autoRefreshMinLabel')),
+              h('input', {
+                type: 'number',
+                min: 1,
+                max: 1440,
+                step: 1,
+                style: styles.budgetInput,
+                value: autoRefreshMinMinutes,
+                onChange: (event) => setAutoRefreshMinMinutes(event.target.value),
+                onBlur: () => {
+                  const next = Number(autoRefreshMinMinutes)
+                  if (!Number.isFinite(next) || next <= 0) {
+                    setAutoRefreshMinMinutes(Number(config?.autoRefreshMinMinutes) || 10)
+                    return
+                  }
+                  saveConfig({ autoRefreshMinMinutes: next })
+                },
+              }),
+            ),
           ),
-          h('div', { style: styles.hint }, t('autoRefreshHint')),
+          h('div', { style: styles.hint }, t('autoRefreshMinHint')),
           h('div', { style: styles.sectionHead }, h('span', null, t('budgetTitle'))),
           h(
             'div',

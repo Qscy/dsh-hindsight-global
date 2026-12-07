@@ -111,6 +111,24 @@ test('auto refresh is on by default and clamps its interval to 1-1440 minutes', 
   assert.equal(sanitize({ autoRefreshMinutes: 99999 }).autoRefreshMinutes, 1440)
 })
 
+test('refresh strategy defaults to new and only accepts known values', () => {
+  assert.equal(DEFAULTS.autoRefreshStrategy, 'new')
+  assert.equal(sanitize({}).autoRefreshStrategy, 'new')
+  assert.equal(sanitize({ autoRefreshStrategy: 'update' }).autoRefreshStrategy, 'update')
+  assert.equal(sanitize({ autoRefreshStrategy: 'scheduled' }).autoRefreshStrategy, 'scheduled')
+  assert.equal(sanitize({ autoRefreshStrategy: 'hourly' }).autoRefreshStrategy, 'new')
+  assert.equal(sanitize({ autoRefreshStrategy: null }).autoRefreshStrategy, 'new')
+})
+
+test('minimum refresh gap defaults to ten and clamps to 1-1440 minutes', () => {
+  assert.equal(DEFAULTS.autoRefreshMinMinutes, 10)
+  assert.equal(sanitize({}).autoRefreshMinMinutes, 10)
+  assert.equal(sanitize({ autoRefreshMinMinutes: 45 }).autoRefreshMinMinutes, 45)
+  assert.equal(sanitize({ autoRefreshMinMinutes: 0 }).autoRefreshMinMinutes, 1)
+  assert.equal(sanitize({ autoRefreshMinMinutes: 99999 }).autoRefreshMinMinutes, 1440)
+  assert.equal(sanitize({ autoRefreshMinMinutes: 'abc' }).autoRefreshMinMinutes, 10)
+})
+
 test('archiveAfterTurns defaults to seven and clamps to 1-100', () => {
   assert.equal(DEFAULTS.archiveAfterTurns, 7)
   assert.equal(sanitize({}).archiveAfterTurns, 7)

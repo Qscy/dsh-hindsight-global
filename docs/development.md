@@ -23,7 +23,7 @@ index.js              host 入口：系统提示词 section 注册、pre-step �
 client.js             设置面板（__ModuleLoader__ bundle，零构建）
 lib/config.js         配置读写、规范化、停用开关、boot.log、日志脱敏
 lib/core.js           两个核心页：固定 id、初始内容、创建/冷却/单飞/去标签迁移、source_query 同步
-lib/autorefresh.js    后台检查：有新记忆就排队刷新心智模型（带冷却）
+lib/autorefresh.js    后台检查：按刷新策略（新增/更新/定时）排队刷新心智模型（带最短间隔冷却）
 lib/hindsight.js      Hindsight HTTP 客户端（普通 fetch，符合 DSH 代理规则）
 lib/inject.js         注入文本渲染（预算、截断、标题、core/recall 拆分）
 lib/routes.js         /api/hindsight-global/* 路由
